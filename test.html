@@ -141,7 +141,7 @@ function frameInto(dt,sc){
  const si=Math.floor((S.zp-0.5)/0.3);if(si!==S.lastStep){S.lastStep=si;if(window.stepSound&&Math.abs(S.v)>0.2)stepSound(0.3);}
  const SS=0.5,TD=0.3,RS=0.18,NST=140,ZEND=SS+NST*TD,HTOP=NST*RS,ZSTOP=ZEND+1.6;
  if(S.zp===undefined)S.zp=SS-0.9;
- const zc=S.phase==='cut'?lerp(3.6,1,ss(0.8,4.3,S.t)):1,rev=S.phase==='cut'?ss(1.0,4.3,S.t):1;
+ const zc=S.phase==='cut'?lerp(3.6,1.25,ss(0.8,4.3,S.t)):1.25,rev=S.phase==='cut'?ss(1.0,4.3,S.t):1;
  const hAt=z=>z<SS?0:z<ZEND?Math.min(HTOP,(Math.floor((z-SS)/TD)+1)*RS):HTOP;
  const hp=S.zp<SS?0:Math.min(HTOP,(S.zp-SS)/TD*RS+RS*0.5);
  const f=150,hy0=188,cx=W/2,CD=6,CH=1.25;
