@@ -177,12 +177,12 @@ function frameInto(dt,sc){
   quad(PX(-WD,za,h1),PX(WD,za,h1),PX(WD,z0+TD,h1),PX(-WD,z0+TD,h1),'#2e3137');
   if(z0>=near){quad(PX(-WD,z0,h0),PX(WD,z0,h0),PX(WD,z0,h1),PX(-WD,z0,h1),'#141518');}
   for(const sd of[-1,1]){const a=PX(sd*WD,za,h1),b=PX(sd*WD,z0+TD,h1),c=PX(sd*WD,z0+TD,h1-0.5),d=PX(sd*WD,za,h1-0.5);quad(a,b,c,d,INK);}}
- if(SS>near)quad(PX(-WD,near,0),PX(WD,near,0),PX(WD,SS,0),PX(-WD,SS,0),'#2b2e34');
+ {const zl=Math.max(near,S.zp-CD+2.6);if(SS>zl)quad(PX(-WD,zl,0),PX(WD,zl,0),PX(WD,SS,0),PX(-WD,SS,0),'#2b2e34');}
  ctx.strokeStyle=INK;
  for(const sd of[-1,1]){ctx.lineWidth=1.6;ctx.beginPath();let st=false;
   for(const rh of[0.95,0.5]){ctx.lineWidth=rh>0.9?1.6:1.1;ctx.beginPath();st=false;
-  for(let n=Math.ceil((near+0.25-SS)/TD);n<=NST+8;n++){const z=SS+n*TD,p=PX(sd*WD,z,Math.max(0,Math.min(HTOP+RS*0.5,n*RS+RS*0.5))+rh);if(!st){ctx.moveTo(p[0],p[1]);st=true;}else ctx.lineTo(p[0],p[1]);}ctx.stroke();}
-  for(let k=-24;k<NST+10;k+=2){const z=SS+k*TD+TD*0.5;if(z<near+0.25)continue;const hb=k<0?0:Math.min(HTOP,(k+1)*RS),a=PX(sd*WD,z,hb),b=PX(sd*WD,z,Math.max(0,Math.min(HTOP+RS*0.5,k*RS+RS))+0.95);ctx.lineWidth=Math.max(0.5,0.05*f/a[2]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}}
+  for(let n=Math.ceil((S.zp-CD+2.8-SS)/TD);n<=NST+8;n++){const z=SS+n*TD,p=PX(sd*WD,z,Math.max(0,Math.min(HTOP+RS*0.5,n*RS+RS*0.5))+rh);if(!st){ctx.moveTo(p[0],p[1]);st=true;}else ctx.lineTo(p[0],p[1]);}ctx.stroke();}
+  for(let k=-24;k<NST+10;k+=2){const z=SS+k*TD+TD*0.5;if(z<S.zp-CD+2.8)continue;const hb=k<0?0:Math.min(HTOP,(k+1)*RS),a=PX(sd*WD,z,hb),b=PX(sd*WD,z,Math.max(0,Math.min(HTOP+RS*0.5,k*RS+RS))+0.95);ctx.lineWidth=Math.max(0.5,0.05*f/a[2]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}}
  {ctx.globalAlpha=1-ss(0.2,1.4,S.arr||0);const lift=0;figureBack(cx,fy,fs,S.zp/TD*Math.PI,Math.abs(S.v)*3.3);}
  ctx.restore();
  L(3,sc);ctx.setTransform(sc,0,0,sc,0,0);
