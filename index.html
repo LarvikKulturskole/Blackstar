@@ -170,8 +170,20 @@ function frameInto(dt,sc){
  {const z1=ZEND+4.2;if(z1>near)quad(PX(-WD,ZEND,HTOP),PX(WD,ZEND,HTOP),PX(WD,z1,HTOP),PX(-WD,z1,HTOP),'#2b2e34');}
  for(let k=NST-1;k>=0;k--){const z0=SS+k*TD;if(z0+TD<near)break;
   const za=Math.max(z0,near),h0=k*RS,h1=(k+1)*RS;
-  quad(PX(-WD,za,h1),PX(WD,za,h1),PX(WD,z0+TD,h1),PX(-WD,z0+TD,h1),'#2e3137');
-  if(z0>=near){quad(PX(-WD,z0,h0),PX(WD,z0,h0),PX(WD,z0,h1),PX(-WD,z0,h1),'#141518');}
+  {const sh=Math.round(44+(rnd(k*3+1)-0.5)*12),sr=Math.round(19+(rnd(k*5+2)-0.5)*8);
+  quad(PX(-WD,za,h1),PX(WD,za,h1),PX(WD,z0+TD,h1),PX(-WD,z0+TD,h1),'rgb('+sh+','+(sh+3)+','+(sh+8)+')');
+  if(z0>=near){quad(PX(-WD,z0,h0),PX(WD,z0,h0),PX(WD,z0,h1),PX(-WD,z0,h1),'rgb('+sr+','+(sr+1)+','+(sr+4)+')');}
+  const dzs=z0-(S.zp-CD);
+  if(dzs>0.6&&dzs<28){const lw=Math.max(0.35,0.018*f/dzs);
+   if(z0>=near){ctx.strokeStyle='rgba(150,156,166,0.22)';ctx.lineWidth=lw;const a=PX(-WD,z0,h1),b=PX(WD,z0,h1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+   ctx.strokeStyle='rgba(8,8,10,0.8)';ctx.lineWidth=lw;
+   if(rnd(k*7+3)<0.5){let X=(rnd(k*11)-0.5)*1.7,Z=Math.max(z0,za);ctx.beginPath();let q=PX(X,Z,h1);ctx.moveTo(q[0],q[1]);
+    for(let j=1;j<=4;j++){X+=(rnd(k*13+j)-0.5)*0.35;Z=Math.max(za,z0)+TD*j/4.2;q=PX(X,Z,h1);ctx.lineTo(q[0],q[1]);}ctx.stroke();
+    if(rnd(k*17)<0.5){ctx.beginPath();q=PX(X-0.05,Z-TD*0.4,h1);ctx.moveTo(q[0],q[1]);q=PX(X+(rnd(k*19)-0.5)*0.5,Z-TD*0.1,h1);ctx.lineTo(q[0],q[1]);ctx.stroke();}}
+   if(z0>=near&&rnd(k*23+5)<0.35){let X=(rnd(k*29)-0.5)*1.8;ctx.beginPath();let q=PX(X,z0,h1);ctx.moveTo(q[0],q[1]);
+    for(let j=1;j<=3;j++){X+=(rnd(k*31+j)-0.5)*0.22;q=PX(X,z0,h1-RS*j/3);ctx.lineTo(q[0],q[1]);}ctx.stroke();}
+   if(z0>=near&&rnd(k*37+7)<0.3){const X=(rnd(k*41)-0.5)*1.9,w=0.06+rnd(k*43)*0.12,a=PX(X-w,z0,h1),b=PX(X+w,z0,h1),c=PX(X,z0+0.05,h1-0.04);
+    ctx.fillStyle='rgba(8,8,10,0.85)';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.fill();}}}
   for(const sd of[-1,1]){const a=PX(sd*WD,za,h1),b=PX(sd*WD,z0+TD,h1),c=PX(sd*WD,z0+TD,h1-0.5),d=PX(sd*WD,za,h1-0.5);quad(a,b,c,d,INK);}}
  {const zl=Math.max(near,S.zp-CD+2.6);if(SS>zl)quad(PX(-WD,zl,0),PX(WD,zl,0),PX(WD,SS,0),PX(-WD,SS,0),'#2b2e34');}
  ctx.strokeStyle=INK;
