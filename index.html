@@ -30,7 +30,7 @@ canvas{display:block;flex:1;min-width:0;min-height:0;width:100%;height:100%;box-
 <body>
 <canvas id="c" tabindex="0"></canvas>
 <div id="title"><h1 class="gt" data-t="BLACKSTAR">BLACKSTAR</h1><button id="start">START GAME</button></div>
-<div id="tb"><button id="snd" aria-label="Lyd av/på"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="sx" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button><button id="fs" aria-label="Fullskjerm">&#x26F6;</button></div>
+<div id="tb"><button id="snd" aria-label="Lyd av/på"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="sx" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button><button id="vrb" aria-label="VR" style="display:none;font:600 13px sans-serif;letter-spacing:.08em">VR</button><button id="fs" aria-label="Fullskjerm">&#x26F6;</button></div>
 <script>
 (function(){
  const b=document.getElementById('fs'),d=document,el=d.documentElement;
@@ -47,7 +47,8 @@ canvas{display:block;flex:1;min-width:0;min-height:0;width:100%;height:100%;box-
 })();
 </script>
 <script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const cv=document.getElementById('c');let ctx=cv.getContext('2d');const ctx0=ctx;
+let vr=null,vrIn=null,layers=[];
 const H=260;let W=360,dpr=1;
 const DECK=H*0.58,INK='#060606',Z=0.95,R=34;
 let FIG=INK,zap=0;
@@ -113,6 +114,7 @@ function drawOrb(ob){
 const joy={id:null,bx:64,by:H-54,kx:0,ky:0};
 const btn={id:null,req:false,r:28,y:H-54,x:()=>W-64};
 function resize(){
+ if(vr)return;
  dpr=Math.min(window.devicePixelRatio||1,2);
  const sw=cv.clientWidth||window.innerWidth,sh=cv.clientHeight||window.innerHeight;
  W=H*sw/sh;
@@ -159,6 +161,7 @@ let dead=0,deadFade=0,respawn=0;
 function resetPlayer(){for(const h of HANG)if(check.y>-200){h.act=false;h.t=0;}Object.assign(pl,{x:check.x,y:check.y,splat:false,fall0:check.y,vx:0,vy:0,ground:true,dir:1,land:0,crouch:0});camX=check.x;camY=Math.min(0,check.y);dead=0;zap=0;respawn=1;}
 
 function input(){
+ if(vr&&vrIn)return vrIn;
  if(joy.id!==null)return{x:joy.kx,y:joy.ky};
  const x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
  const y=(keys.ArrowDown||keys.s?1:0)-((keys.ArrowUp||keys.w||keys[' '])?1:0);
@@ -362,9 +365,10 @@ function drawTitle(dt){
  if(Math.random()<0.003)flash=0.35;
  if(flash>0){ctx.fillStyle='rgba(230,235,245,'+flash+')';ctx.fillRect(0,0,W,H);flash-=dt*1.6;}
 }
+function L(i,sc){if(!vr)return;const l=layers[i];ctx=l.g;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,l.c.width,l.c.height);ctx.setTransform(sc,0,0,sc,0,0);}
 function frame(now){
  const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
- if(titleOn){drawTitle(dt);requestAnimationFrame(frame);return;}
+ if(titleOn){drawTitle(dt);if(!vr)requestAnimationFrame(frame);return;}
  let cam,P,rev;
  if(!playing){
   it+=dt;
@@ -388,6 +392,7 @@ function frame(now){
   P=gamePose();rev=1;
  }
  const sc=cv.height/H;
+ L(0,sc);
  ctx.setTransform(sc,0,0,sc,0,0);
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#24282f');g.addColorStop(1,'#5e636b');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -395,11 +400,11 @@ function frame(now){
  moon(W*0.75-mp,50+my,40*(0.85+0.15*rev),'#dcd8cc',0.45,ma);
  moon(W*0.27-mp*1.4,34+my*1.2,17,'#c2aaa2',-0.5,ma*0.9);
  moon(W*0.46-mp*1.2,18+my*0.8,8,'#a9c0c4',0.35,ma*0.8);
- ctx.fillStyle='rgba(70,75,83,'+(0.4+0.4*rev)+')';
+ L(1,sc);ctx.fillStyle='rgba(70,75,83,'+(0.4+0.4*rev)+')';
  const so=cam.x*0.15,n=Math.ceil(W/50)+3,by=DECK+10+(1-rev)*50;
  for(let k=Math.floor(so/50)-1;k<Math.floor(so/50)+n;k++){const x=k*50-so+rnd(k)*20,h=40+rnd(k*5)*70;
   ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x+6,by-h);ctx.lineTo(x+9,by-h-14);ctx.lineTo(x+12,by-h);ctx.lineTo(x+18,by);ctx.fill();}
- ctx.save();ctx.translate(W/2,cam.sy);ctx.scale(cam.z,cam.z);ctx.translate(-cam.x,-cam.y);
+ L(2,sc);ctx.save();ctx.translate(W/2,cam.sy);ctx.scale(cam.z,cam.z);ctx.translate(-cam.x,-cam.y);
  const vw=W/cam.z,x0=cam.x-vw/2-60,x1=cam.x+vw/2+60;ctx.fillStyle=INK;
  const ps=260;
  for(let k=Math.floor(x0/ps)-1;k<=Math.ceil(x1/ps);k++){const px=k*ps+130;
@@ -433,6 +438,7 @@ function frame(now){
  const dy=cam.sy-cam.y*cam.z,fy=dy+14*cam.z;
  const fg=ctx.createLinearGradient(0,fy,0,Math.max(H,fy+1));fg.addColorStop(0,'rgba(94,99,107,0)');fg.addColorStop(1,'rgba(94,99,107,0.95)');
  ctx.fillStyle=fg;ctx.fillRect(0,fy,W,H);
+ L(3,sc);
  if(cam.z>1.2&&Math.random()<0.6)splash.push({x:Math.random()*W,y:dy+Math.random()*3,a:0});
  ctx.strokeStyle='rgba(205,212,222,0.5)';ctx.lineWidth=1;
  for(let i=splash.length-1;i>=0;i--){const s=splash[i];s.a+=dt*3;
@@ -452,10 +458,10 @@ function frame(now){
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,lb);ctx.fillRect(0,H-lb,W,lb);
   const fade=1-ss(0,2,it);
   if(fade>0){ctx.fillStyle='rgba(0,0,0,'+fade+')';ctx.fillRect(0,0,W,H);}
-  if(it>2&&it<PULL0){ctx.fillStyle='rgba(255,255,255,0.35)';ctx.font='10px sans-serif';ctx.textAlign='right';ctx.fillText('Trykk for å hoppe over',W-12,H-6);}
+  if(it>2&&it<PULL0&&!vr){ctx.fillStyle='rgba(255,255,255,0.35)';ctx.font='10px sans-serif';ctx.textAlign='right';ctx.fillText('Trykk for å hoppe over',W-12,H-6);}
  }
  const ja=playing?1:ss(PULL1-1,PULL1,it);
- if(ja>0){
+ if(ja>0&&!vr){
   ctx.globalAlpha=ja;
   ctx.fillStyle='rgba(255,255,255,0.08)';ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(joy.bx,joy.by,R,0,7);ctx.fill();ctx.stroke();
@@ -475,7 +481,8 @@ function frame(now){
     FIG='#d8d3c8';figure(ip,4*cv.height/H);FIG=INK;ctx.restore();}}
   ctx.globalAlpha=1;
  }
- requestAnimationFrame(frame);
+ ctx=ctx0;
+ if(!vr)requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>
@@ -539,6 +546,67 @@ document.getElementById('snd').addEventListener('click',e=>{e.stopPropagation();
 document.addEventListener('pointerdown',()=>{if(!actx){startAudio();if(actx)actx._fresh=true;setTimeout(()=>{if(actx)actx._fresh=false;},400);}},true);
 document.addEventListener('keydown',startAudio,true);
 document.addEventListener('visibilitychange',()=>{if(!actx)return;document.hidden?actx.suspend():actx.resume();});
+</script>
+<script>
+(function(){
+ const b=document.getElementById('vrb');
+ if(!navigator.xr||!navigator.xr.isSessionSupported)return;
+ navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)b.style.display='block';}).catch(()=>{});
+ const LW=1280,LH=640;
+ const DEP=[{d:9,k:1.2},{d:6,k:1.12},{d:3,k:1},{d:2.1,k:1}],BASEW=4.2,BASED=3;
+ let gl,prog,buf,texs=[],refSpace,fcount=0,prevBtn=false;
+ function initGL(){
+  const c=document.createElement('canvas');gl=c.getContext('webgl',{xrCompatible:true,alpha:false});
+  const vs='attribute vec2 p;uniform mat4 P,V,M;varying vec2 uv;void main(){uv=vec2(p.x+0.5,0.5-p.y);gl_Position=P*V*M*vec4(p,0.0,1.0);}';
+  const fs='precision mediump float;uniform sampler2D t;varying vec2 uv;void main(){gl_FragColor=texture2D(t,uv);}';
+  const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);return o;};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+  buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]),gl.STATIC_DRAW);
+  for(let i=0;i<4;i++){const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);texs.push(tx);}
+  return c;
+ }
+ function model(i){const d=DEP[i].d,w=BASEW*d/BASED*DEP[i].k,h=w*LH/LW;return new Float32Array([w,0,0,0, 0,h,0,0, 0,0,1,0, 0,0,-d,1]);}
+ function readInput(session){
+  let x=0,y=0,press=false;
+  for(const src of session.inputSources){const gp=src.gamepad;if(!gp)continue;
+   const ax=gp.axes.length>=4?[gp.axes[2],gp.axes[3]]:[gp.axes[0]||0,gp.axes[1]||0];
+   if(src.handedness!=='right'||(Math.abs(ax[0])>Math.abs(x))){if(src.handedness==='left'||Math.hypot(ax[0],ax[1])>Math.hypot(x,y)){x=ax[0];y=ax[1];}}
+   if((gp.buttons[0]&&gp.buttons[0].pressed)||(gp.buttons[4]&&gp.buttons[4].pressed)||(gp.buttons[5]&&gp.buttons[5].pressed))press=true;}
+  vrIn={x:Math.abs(x)<0.15?0:x,y:Math.abs(y)<0.15?0:y};
+  if(press&&!prevBtn){if(!playing)skipIntro();else btn.req=true;}
+  prevBtn=press;
+ }
+ function onFrame(time,xf){
+  const session=xf.session;session.requestAnimationFrame(onFrame);
+  readInput(session);frame(time);fcount++;
+  const pose=xf.getViewerPose(refSpace);if(!pose)return;
+  const lay=session.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,lay.framebuffer);
+  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  for(let i=0;i<4;i++){gl.bindTexture(gl.TEXTURE_2D,texs[i]);if(i>=2||fcount%3===0||fcount<3)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,layers[i].c);}
+  const uP=gl.getUniformLocation(prog,'P'),uV=gl.getUniformLocation(prog,'V'),uM=gl.getUniformLocation(prog,'M');
+  for(const view of pose.views){const vp=lay.getViewport(view);gl.viewport(vp.x,vp.y,vp.width,vp.height);
+   gl.uniformMatrix4fv(uP,false,view.projectionMatrix);gl.uniformMatrix4fv(uV,false,view.transform.inverse.matrix);
+   for(let i=0;i<4;i++){gl.bindTexture(gl.TEXTURE_2D,texs[i]);gl.uniformMatrix4fv(uM,false,model(i));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}}
+ }
+ b.addEventListener('click',async e=>{
+  e.stopPropagation();if(vr)return;
+  try{
+   if(window.startAudio)startAudio();
+   const session=await navigator.xr.requestSession('immersive-vr');
+   if(!gl)initGL();await gl.makeXRCompatible();
+   session.updateRenderState({baseLayer:new XRWebGLLayer(session,gl)});
+   refSpace=await session.requestReferenceSpace('local');
+   layers=[];for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=LW;c.height=LH;layers.push({c,g:c.getContext('2d')});}
+   vr=session;cv.width=LW;cv.height=LH;W=H*LW/LH;
+   if(titleOn)startGame();
+   session.addEventListener('end',()=>{vr=null;vrIn=null;ctx=ctx0;resize();requestAnimationFrame(frame);});
+   session.requestAnimationFrame(onFrame);
+  }catch(err){alert('Kunne ikke starte VR: '+err.message);}
+ });
+})();
 </script>
 </body>
 </html>
