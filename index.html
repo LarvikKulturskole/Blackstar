@@ -52,8 +52,8 @@ let vr=null,vrIn=null,layers=[];
 const H=260;let W=360,dpr=1;
 const DECK=H*0.58,INK='#060606',Z=0.95,R=34;
 let FIG=INK,zap=0;
-const ORBS=[{x:480,o:0,y:0},{x:720,o:1.1,y:0},{x:960,o:2.2,y:0},{x:1200,o:0.6,y:0},{x:1440,o:1.8,y:0},{x:2230,o:0.4,y:-280},{x:2540,o:1.5,y:-280}],ORB_R=9,BEAM=55;
-const HANG=[{x:2000,len:125,o:0,act:false,t:0},{x:2470,len:150,o:0.9,act:false,t:0}],HB=-93;
+const ORBS=[{x:480,o:0,y:0},{x:720,o:1.1,y:0},{x:960,o:2.2,y:0},{x:1200,o:0.6,y:0},{x:1440,o:1.8,y:0},{x:2230,o:0.4,y:-280},{x:2750,o:1.5,y:-280,left:true}],ORB_R=9,BEAM=55;
+const HANG=[{x:2000,len:125,o:0,act:false,t:0},{x:2560,len:150,o:0.9,act:false,t:0}],HB=-93;
 function hangState(h){const d=h.act?ss(0,1.4,h.t):0,u=(t+h.o)%2.6,ready=h.t>1.6;
  return{cy:-280+HB-(1-d)*300,on:ready&&u<1.4,charge:ready&&u>2.15,d};}
 function drawHang(h){
@@ -70,9 +70,45 @@ function drawHang(h){
  ctx.restore();
 }
 function zapHit(){if(!zap){if(window.playZap)playZap();zap=0.001;pl.vx=0;pl.vy=0;flash=0.35;}}
-function orbState(ob){const u=(t+ob.o)%3;let dir=0,ang;
+function orbState(ob){if(ob.left){const u=(t+ob.o)%2.4;return{dir:u<1.2?-1:0,ang:Math.PI,charge:u>1.95};}const u=(t+ob.o)%3;let dir=0,ang;
  if(u<1){dir=1;ang=0;}else if(u<1.5){ang=ss(1,1.5,u)*Math.PI;}else if(u<2.5){dir=-1;ang=Math.PI;}else{ang=Math.PI+ss(2.5,3,u)*Math.PI;}
  const charge=(u>1.15&&u<1.5)||u>2.65;return{dir,ang,charge};}
+function drawCastle(bx,by,rv,mist){
+ if(rv<=0.01)return;
+ ctx.save();ctx.globalAlpha=rv;ctx.fillStyle='#0a0b0d';
+ const tw=[[-40,60,250,1],[60,90,330,1],[170,70,280,0],[260,150,640,2],[430,80,380,1],[530,110,470,1],[660,70,300,0],[750,90,360,1]];
+ ctx.fillRect(bx-20,by-200,900,200);
+ for(let x=bx-20;x<bx+880;x+=18)ctx.fillRect(x,by-214,10,14);
+ for(const [dx,w,h,k] of tw){const x=bx+dx;ctx.fillRect(x,by-h,w,h);
+  ctx.beginPath();ctx.moveTo(x-8,by-h);ctx.lineTo(x+w/2,by-h-(k===2?320:w*1.6));ctx.lineTo(x+w+8,by-h);ctx.fill();
+  if(k){ctx.fillRect(x+w/2-1,by-h-(k===2?420:w*1.6+40),2,100);}
+  for(let yy=by-h+30;yy<by-40;yy+=60)for(let xx=x+12;xx<x+w-12;xx+=26){ctx.fillRect(xx-3,yy-2,6,4);}}
+ ctx.beginPath();ctx.moveTo(bx-20,by);ctx.lineTo(bx-20,by-120);ctx.quadraticCurveTo(bx+20,by-170,bx+60,by-120);ctx.lineTo(bx+60,by);ctx.closePath();ctx.fillStyle='#0a0b0d';ctx.fill();
+ ctx.globalAlpha=rv*(0.6+0.4*Math.sin(t*1.3));ctx.shadowColor='rgba(255,220,150,0.9)';ctx.shadowBlur=8*cv.height/H;ctx.fillStyle='rgba(255,226,160,0.85)';
+ const win=[[300,-420],[330,-520],[360,-300],[560,-360],[120,-240],[790,-260],[470,-280],[300,-200]];
+ for(const [dx,dy] of win)ctx.fillRect(bx+dx,by+dy,3,9);
+ ctx.restore();
+ if(!mist)return;
+ ctx.save();ctx.globalAlpha=0.5*rv;const mg=ctx.createLinearGradient(0,by-80,0,by+10);mg.addColorStop(0,'rgba(94,99,107,0)');mg.addColorStop(1,'rgba(94,99,107,0.9)');
+ ctx.fillStyle=mg;ctx.fillRect(bx-200,by-80,1300,90);ctx.restore();
+}
+function drawStairs(x0,x1){
+ ctx.fillStyle=INK;
+ const a=Math.max(S0,x0-20),b=Math.min(S1,x1+20);
+ if(b>a){
+  ctx.beginPath();ctx.moveTo(a,stairY(a)+14);
+  for(let x=Math.floor((a-S0)/16)*16+S0;x<b;x+=16){const y=stairY(x);ctx.lineTo(x,y);ctx.lineTo(x+16,y);}
+  ctx.lineTo(b,stairY(b)+40);ctx.lineTo(a,stairY(a)+40);ctx.closePath();ctx.fill();
+  ctx.fillRect(a,0,0,0);
+  ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(a,stairY(a)-RAIL);ctx.lineTo(b,stairY(b)-RAIL);ctx.stroke();
+  ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(a,stairY(a)-RAIL/2);ctx.lineTo(b,stairY(b)-RAIL/2);ctx.stroke();
+  for(let x=Math.ceil(a/28)*28;x<b;x+=28)ctx.fillRect(x,stairY(x)-RAIL,2,RAIL);
+  for(let x=Math.ceil((a-S0)/320)*320+S0+160;x<b;x+=320){const y=stairY(x)+30;ctx.beginPath();ctx.moveTo(x-14,y);ctx.lineTo(x+14,y);ctx.lineTo(x+24,y+900);ctx.lineTo(x-24,y+900);ctx.fill();}
+ }
+ if(x1>S1-50){const c=Math.max(S1,x0),d=Math.min(GATE+60,x1);
+  if(d>c){ctx.fillRect(c,TOP,d-c,16);ctx.fillRect(c,TOP-RAIL,d-c,2.2);for(let x=Math.ceil(c/22)*22;x<d;x+=22)ctx.fillRect(x,TOP-RAIL,2,RAIL);}
+  drawCastle(GATE,TOP,ss(S1-500,S1-50,pl.x),true);}
+}
 function drawLift(){
  ctx.fillStyle=INK;ctx.strokeStyle=INK;
  const top=UP-CAGE_H-60;
@@ -151,11 +187,13 @@ window.addEventListener('keyup',e=>{keys[e.key]=0;});
 const pl={x:0,y:0,vx:0,vy:0,ground:true,dir:1,phase:0,land:0,jr:true,crouch:0};
 let t=0,last=performance.now(),camX=0,camY=0,flash=0;
 const EDGE=-260,FAR=-580,RAIL=34;
-const LX=1760,END=LX+40,UP=-280,U1=LX+1100,CAGE_H=120;
+const LX=1760,END=LX+40,UP=-280,CAGE_H=120;
+const S0=3700,S1=S0+1700,RISE=950,TOP=UP-RISE,SLOPE=RISE/(S1-S0),GATE=S1+620,U1=S0;
+const stairY=x=>UP-(x-S0)*SLOPE;
 const onDeck=x=>(x>EDGE+4&&x<END-4)||x<FAR-4;
 const lift={mode:'idle',y:0,t:0,lever:0,gateL:0,gateR:0};
 let check={x:0,y:0};
-function floors(x){const f=[];if(onDeck(x))f.push(0);if(x>LX+16&&x<U1-4)f.push(UP);if(Math.abs(x-LX)<20)f.push(lift.y);return f;}
+function floors(x){const f=[];if(onDeck(x))f.push(0);if(x>LX+16&&x<=S0)f.push(UP);if(x>S0&&x<S1)f.push(stairY(x));if(x>=S1&&x<GATE+40)f.push(TOP);if(Math.abs(x-LX)<20)f.push(lift.y);return f;}
 function nearLever(){return lift.mode==='idle'&&pl.ground&&Math.abs(pl.y-lift.y)<1&&Math.abs(pl.x-(LX+6))<12;}
 let dead=0,deadFade=0,respawn=0;
 function resetPlayer(){for(const h of HANG)if(check.y>-200){h.act=false;h.t=0;}Object.assign(pl,{x:check.x,y:check.y,splat:false,fall0:check.y,vx:0,vy:0,ground:true,dir:1,land:0,crouch:0});camX=check.x;camY=Math.min(0,check.y);dead=0;zap=0;respawn=1;}
@@ -193,9 +231,10 @@ function update(dt){
  const keyJump=keys.ArrowUp||keys.w||keys[' '];
  if((btn.req||(keyJump&&pl.jr))&&pl.ground){
   if(nearLever()){lift.mode='closing';lift.t=0;pl.jr=false;if(window.elevSound)elevSound(true);}
-  else{pl.vy=-330;pl.ground=false;pl.jr=false;pl.fall0=pl.y;}}
+  else{pl.vy=-330;pl.ground=false;pl.jr=false;pl.fall0=pl.y;if(Math.abs(I.x)>0.3)pl.vx=Math.sign(I.x)*Math.max(Math.abs(pl.vx),150);}}
  btn.req=false;
  if(!keyJump)pl.jr=true;
+ if(pl.ground&&pl.x>S0-2&&pl.x<S1+2){const sy=pl.x<S1?stairY(Math.max(S0,pl.x)):TOP;if(Math.abs(sy-pl.y)<14)pl.y=sy;}
  if(pl.ground&&!floors(pl.x).some(f=>Math.abs(f-pl.y)<1)){pl.ground=false;pl.vy=0;pl.fall0=pl.y;}
  if(!pl.ground){
   pl.vy+=900*dt;const py=pl.y;pl.y+=pl.vy*dt;
@@ -207,6 +246,7 @@ function update(dt){
  const inCage=pl.y<=lift.y+1&&pl.y>lift.y-CAGE_H;
  if(inCage&&lift.gateR<1&&pl.x<=LX+16&&nx>LX+16)nx=LX+16;
  if(inCage&&lift.gateL>0.5&&pl.x>=LX-16&&nx<LX-16)nx=LX-16;
+ if(pl.y<TOP+60&&nx>GATE-22)nx=Math.min(nx,Math.max(pl.x,GATE-22));
  if(pl.y>2&&!onDeck(pl.x)&&onDeck(nx)&&pl.y<40){pl.vx=0;}else pl.x=nx;
  if(pl.y>40){dead=0.001;}
  for(const ob of ORBS){const o=orbState(ob),ORB=ob.x,ry=pl.y-(ob.y||0);if(ry>8||ry<-120)continue;
@@ -388,7 +428,7 @@ function frame(now){
    const near=Math.max(0,1-best/450);orbAudio(Math.pow(near,1.2)*(on?2.1:1.0),Math.max(-1,Math.min(1,(bx-pl.x)/260))*0.7,near);}
   camX=lerp(camX,pl.x+(dead?0:pl.dir*40),Math.min(1,dt*3));
   camY=lerp(camY,pl.y<0?pl.y:Math.max(0,pl.y-20)*0.8,Math.min(1,dt*(lift.mode==='up'?8:4)));
-  cam={x:camX,y:camY,z:Z,sy:DECK};
+  {const ck=ss(S1-350,GATE-120,pl.x),cz=lerp(Z,0.4,ck);cam={x:camX+ck*230,y:camY-ck*190,z:cz,sy:DECK};}
   P=gamePose();rev=1;
  }
  const sc=cv.height/H;
@@ -404,6 +444,8 @@ function frame(now){
  const so=cam.x*0.15,n=Math.ceil(W/50)+3,by=DECK+10+(1-rev)*50;
  for(let k=Math.floor(so/50)-1;k<Math.floor(so/50)+n;k++){const x=k*50-so+rnd(k)*20,h=40+rnd(k*5)*70;
   ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x+6,by-h);ctx.lineTo(x+9,by-h-14);ctx.lineTo(x+12,by-h);ctx.lineTo(x+18,by);ctx.fill();}
+ if(playing&&pl.x>S0-600){const pr=ss(S0-600,S1-300,pl.x),fa=pr*(1-ss(S1-450,S1-80,pl.x))*0.85;
+  if(fa>0.01){ctx.save();ctx.translate(W*0.62,DECK-10-pr*40);ctx.scale(0.07+0.09*pr,0.07+0.09*pr);drawCastle(0,0,fa,false);ctx.restore();}}
  L(2,sc);ctx.save();ctx.translate(W/2,cam.sy);ctx.scale(cam.z,cam.z);ctx.translate(-cam.x,-cam.y);
  const vw=W/cam.z,x0=cam.x-vw/2-60,x1=cam.x+vw/2+60;ctx.fillStyle=INK;
  const ps=260;
@@ -416,10 +458,10 @@ function frame(now){
  rails(Math.max(x0,EDGE),Math.min(x1,END));rails(x0,Math.min(x1,FAR));
  ctx.beginPath();ctx.moveTo(END,0);ctx.lineTo(END+9,3);ctx.lineTo(END+3,7);ctx.lineTo(END+12,11);ctx.lineTo(END+4,14);ctx.lineTo(END-2,14);ctx.lineTo(END-2,0);ctx.fill();
  ctx.save();ctx.translate(0,UP);rails(Math.max(x0,LX+20),Math.min(x1,U1));
- ctx.beginPath();ctx.moveTo(U1,0);ctx.lineTo(U1+8,3);ctx.lineTo(U1+2,7);ctx.lineTo(U1+11,10);ctx.lineTo(U1+3,14);ctx.lineTo(U1-2,14);ctx.lineTo(U1-2,0);ctx.fill();
  for(let x=LX+100;x<U1;x+=140)if(x>x0&&x<x1)ctx.fillRect(x,-600,1.6,600-RAIL);
  ctx.restore();
  drawLift();
+ if(x1>S0-1200)drawStairs(x0,x1);
  for(const ob of ORBS)if(ob.x>x0-80&&ob.x<x1+80)drawOrb(ob);
  for(const h of HANG)if(h.x>x0-200&&h.x<x1+200)drawHang(h);
  ctx.beginPath();ctx.moveTo(EDGE,0);ctx.lineTo(EDGE-10,3);ctx.lineTo(EDGE-4,7);ctx.lineTo(EDGE-14,10);ctx.lineTo(EDGE-6,14);ctx.lineTo(EDGE+2,14);ctx.lineTo(EDGE+2,0);ctx.fill();
