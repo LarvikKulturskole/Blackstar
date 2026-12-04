@@ -572,7 +572,7 @@ document.addEventListener('visibilitychange',()=>{if(!actx)return;document.hidde
  if(!navigator.xr||!navigator.xr.isSessionSupported)return;
  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)b.style.display='block';}).catch(()=>{});
  const LW=1280,LH=640;
- const DEP=[{d:9,k:1.2},{d:6,k:1.12},{d:3,k:1},{d:2.1,k:1}],BASEW=4.2,BASED=3;
+ const DEP=[{d:9,k:1},{d:6,k:1},{d:3,k:1},{d:2.1,k:1.3}],BASEW=4.2,BASED=3;
  let gl,prog,buf,texs=[],refSpace,fcount=0,prevBtn=false;
  function initGL(){
   const c=document.createElement('canvas');gl=c.getContext('webgl',{xrCompatible:true,alpha:false});
