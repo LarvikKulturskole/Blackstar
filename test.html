@@ -716,7 +716,7 @@ document.addEventListener('visibilitychange',()=>{if(!actx)return;document.hidde
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);texs.push(tx);}
   return c;
  }
- function model(i){const d=(i===1&&into)?3.7:DEP[i].d,w=BASEW*d/BASED*DEP[i].k,h=w*LH/LW;return new Float32Array([w,0,0,0, 0,h,0,0, 0,0,1,0, 0,0,-d,1]);}
+ function model(i){const d=(i===1&&into)?3.08:DEP[i].d,w=BASEW*d/BASED*DEP[i].k,h=w*LH/LW;return new Float32Array([w,0,0,0, 0,h,0,0, 0,0,1,0, 0,0,-d,1]);}
  function readInput(session){
   let x=0,y=0,press=false;
   for(const src of session.inputSources){const gp=src.gamepad;if(!gp)continue;
