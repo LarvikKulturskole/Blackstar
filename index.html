@@ -173,13 +173,7 @@ function frameInto(dt,sc){
   quad(PX(-WD,za,h1),PX(WD,za,h1),PX(WD,z0+TD,h1),PX(-WD,z0+TD,h1),'#2e3137');
   if(z0>=near){quad(PX(-WD,z0,h0),PX(WD,z0,h0),PX(WD,z0,h1),PX(-WD,z0,h1),'#141518');}
   for(const sd of[-1,1]){const a=PX(sd*WD,za,h1),b=PX(sd*WD,z0+TD,h1),c=PX(sd*WD,z0+TD,h1-0.5),d=PX(sd*WD,za,h1-0.5);quad(a,b,c,d,INK);}}
- {const zb=Math.max(near,SS-1.8);if(SS>near){
-  quad(PX(-40,zb,0),PX(40,zb,0),PX(40,SS,0),PX(-40,SS,0),'#2b2e34');
-  if(SS-1.8>near)quad(PX(-40,SS-1.8,0),PX(40,SS-1.8,0),PX(40,SS-1.8,-0.35),PX(-40,SS-1.8,-0.35),INK);
-  ctx.strokeStyle=INK;const zr=SS-0.03;
-  for(const sd of[-1,1]){const xa=sd*WD,xb=sd*40;
-   for(const hh of[0.95,0.5]){const a=PX(xa,zr,hh),b=PX(xb,zr,hh);ctx.lineWidth=hh>0.9?1.8:1.1;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
-   for(let x=WD;x<40;x+=0.55){const a=PX(sd*x,zr,0),b=PX(sd*x,zr,0.95);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}}}}
+ if(SS>near)quad(PX(-WD,near,0),PX(WD,near,0),PX(WD,SS,0),PX(-WD,SS,0),'#2b2e34');
  ctx.strokeStyle=INK;
  for(const sd of[-1,1]){ctx.lineWidth=1.6;ctx.beginPath();let st=false;
   for(const rh of[0.95,0.5]){ctx.lineWidth=rh>0.9?1.6:1.1;ctx.beginPath();st=false;
