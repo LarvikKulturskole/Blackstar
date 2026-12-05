@@ -260,15 +260,15 @@ function frameHall(dt,sc){
  P.hx=WX(pl.x);P.hy=WY(P.hy);
  ctx.save();ctx.translate(P.hx,P.hy);ctx.scale(z,z);ctx.translate(-P.hx,-P.hy);
  FIG=INK;figure(P,6*z*sb);ctx.restore();
- L(5,sc);
- L(6,sc);
- {const par=1.5;for(let k=Math.floor((cx*par-W*2)/950)-1;k<Math.floor((cx*par+W*2)/950)+2;k++){const x=W/2+(k*950-cx*par)*z;if(x<-60||x>W+60)continue;ctx.fillStyle='rgba(3,3,4,0.92)';ctx.fillRect(x-14,0,28,H);}}
- if(flash>0)flash=0;
  if(Hs.guard)drawGuard(Hs.guard,WX,WY,z,sb);
  if(Hs.shot&&Hs.shotT<0.6&&Hs.guard){const G=Hs.guard,lx=G.mx,ly=G.my,tx=WX(pl.x),ty=WY(pl.y-40),fl=1-ss(0.3,0.6,Hs.shotT);
   ctx.save();ctx.globalAlpha=fl*(0.75+0.25*Math.random());ctx.shadowColor='rgba(255,40,30,1)';ctx.shadowBlur=14*sb;ctx.strokeStyle='rgba(255,60,50,0.95)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(tx,ty);ctx.stroke();
   ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,220,200,0.9)';ctx.beginPath();ctx.arc(tx,ty,4+3*Math.random(),0,7);ctx.fill();
   ctx.strokeStyle='rgba(255,120,90,0.9)';ctx.beginPath();for(let i=0;i<5;i++){const an=Math.random()*6.28,r=6+Math.random()*10;ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(an)*r,ty+Math.sin(an)*r);}ctx.stroke();ctx.restore();}
+ L(5,sc);
+ L(6,sc);
+ {const par=1.5;for(let k=Math.floor((cx*par-W*2)/950)-1;k<Math.floor((cx*par+W*2)/950)+2;k++){const x=W/2+(k*950-cx*par)*z;if(x<-60||x>W+60)continue;ctx.fillStyle='rgba(3,3,4,0.92)';ctx.fillRect(x-14,0,28,H);}}
+ if(flash>0)flash=0;
  const fade=Math.max(Hs.fadeIn,ss(1.3,2.1,Hs.shot?Hs.shotT:0),ss(0.6,2,Hs.end||0));if(fade>0){ctx.fillStyle='rgba(0,0,0,'+fade+')';ctx.fillRect(0,0,W,H);}
  if(Hs.end){const ta=ss(2.4,3.4,Hs.end)*(1-ss(7,7.8,Hs.end));if(ta>0){ctx.globalAlpha=ta;ctx.fillStyle='#ece8dc';ctx.font='700 15px BSCinzel,Georgia,serif';ctx.textAlign='center';ctx.fillText('T O   B E   C O N T I N U E D',W/2,H/2+5);ctx.globalAlpha=1;}}
  if(!vr&&!Hs.end){ctx.fillStyle='rgba(255,255,255,0.08)';ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(joy.bx,joy.by,R,0,7);ctx.fill();ctx.stroke();
