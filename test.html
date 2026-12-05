@@ -329,7 +329,7 @@ function frameFurn(dt,sc){
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07080a');g.addColorStop(1,'#0e0c0b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  {const c=PX(0.8,CZ+3,0);const rg=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],W*0.6);rg.addColorStop(0,'rgba(255,110,30,'+(0.12*flick)+')');rg.addColorStop(1,'rgba(255,90,20,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);}
  const HX0=-2.3,HX1=11,HZ0=CZ,HZ1=CZ+24,PD=-6,CX0=1.2,CX1=7.5,CZ0=CZ+1.6,CZ1=CZ+11.6,CT=-0.7,COAL=-0.9;
- {const dzc=CZ+6-(S.zp-CD);window.vrDepth={2:Math.max(3.2,Math.min(11,3*dzc/CD))};}
+ window.vrDepth={1:3,2:3,3:3,4:3,5:2.8,6:2.8};
  L(1,sc);ctx.save();zoom();
  {const WXR=11,zf=CZ+80,zn=Math.max(near,0.4-CD+S.zp);quad(PX(WXR,zn,0),PX(WXR,zf,0),PX(WXR,zf,10),PX(WXR,zn,10),'#111318');
   ctx.strokeStyle='rgba(140,220,255,0.1)';ctx.lineWidth=1;for(let z=Math.ceil(zn/3)*3;z<zf;z+=3){const a=PX(WXR,z,0),b=PX(WXR,z,10);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
@@ -409,7 +409,7 @@ function figureBack(x,y,s,ph,v){
  ctx.restore();
 }
 function frameInto(dt,sc){
- const S=into,I=input();S.t+=dt;
+ const S=into,I=input();S.t+=dt;window.vrDepth={1:3,2:3,3:3,4:3,5:2.8,6:2.8};
  if(S.phase==='cut'&&S.t>4.8)S.phase='play';
  let tv=0;if(S.phase==='play'&&I.y<-0.25)tv=0.95;
  if(S.phase==='play'&&I.y>0.35)tv=-0.6;
