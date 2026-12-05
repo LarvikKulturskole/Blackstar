@@ -225,9 +225,6 @@ function frameHall(dt,sc){
   if(b>0&&a<W){const flick=0.85+0.15*Math.sin(t*7.3)*Math.sin(t*3.1);
    const pg=ctx.createLinearGradient(0,WY(0),0,WY(PIT_D));pg.addColorStop(0,'#2a120a');pg.addColorStop(1,'#050404');ctx.fillStyle=pg;ctx.fillRect(a,WY(0),b-a,WY(PIT_D)-WY(0));
    ctx.fillStyle='#08090b';ctx.fillRect(a,WY(PIT_D),b-a,H);
-   {const lx=WX((PIT_X0+PIT_X1)/2-120),lw=16*z,top=WY(CEIL),bot=WY(PIT_D);ctx.strokeStyle='#050506';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(lx-lw/2,top);ctx.lineTo(lx-lw/2,bot);ctx.moveTo(lx+lw/2,top);ctx.lineTo(lx+lw/2,bot);ctx.stroke();
-    ctx.lineWidth=1.4;ctx.beginPath();for(let y=top+4;y<bot;y+=9*z){ctx.moveTo(lx-lw/2,y);ctx.lineTo(lx+lw/2,y);}ctx.stroke();}
    const ca=WX(CONT_X0),cb=WX(CONT_X1);ctx.fillStyle='#0d0b0a';ctx.fillRect(ca-4,WY(COAL_Y-6),cb-ca+8,WY(PIT_D)-WY(COAL_Y-6));
    const cg=ctx.createLinearGradient(0,WY(COAL_Y),0,WY(COAL_Y+30));cg.addColorStop(0,'rgba(255,140,40,'+(0.95*flick)+')');cg.addColorStop(1,'rgba(120,25,5,0.9)');ctx.fillStyle=cg;ctx.fillRect(ca,WY(COAL_Y),cb-ca,WY(COAL_Y+30)-WY(COAL_Y));
    ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<40;i++){const ex=ca+(i*37.7%1)*(cb-ca)+((i*53)%17)/17*(cb-ca)*0.0,ex2=ca+((i*0.6180339)%1)*(cb-ca),bb=0.5+0.5*Math.sin(t*(1+i%4)+i);
@@ -242,6 +239,9 @@ function frameHall(dt,sc){
   ctx.strokeStyle='rgba(140,220,255,0.12)';ctx.lineWidth=1;ctx.beginPath();for(let x=WALL_X;x<HALL_LEN+200;x+=110){const sx=WX(x);if(sx<-2||sx>W+2)continue;ctx.moveTo(sx,WY(CEIL));ctx.lineTo(sx,WY(0));}
   for(const hh of[-120,-250]){ctx.moveTo(x0,WY(hh));ctx.lineTo(W,WY(hh));}ctx.stroke();
   if(wa>-10){ctx.fillStyle='#0a0b0e';ctx.fillRect(wa-3,0,6,WY(0));}}}
+   {const lx=WX((PIT_X0+PIT_X1)/2-120),lw=16*z,top=WY(CEIL),bot=WY(COAL_Y-6);ctx.strokeStyle='#040405';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(lx-lw/2,top);ctx.lineTo(lx-lw/2,bot);ctx.moveTo(lx+lw/2,top);ctx.lineTo(lx+lw/2,bot);ctx.stroke();
+    ctx.lineWidth=1.4;ctx.beginPath();for(let y=top+4;y<bot;y+=9*z){ctx.moveTo(lx-lw/2,y);ctx.lineTo(lx+lw/2,y);}ctx.stroke();}
  ctx.fillStyle='#06070a';ctx.fillRect(0,WY(0),WX(0)-W/2+W/2,H);
  if(WX(0)>-40){ctx.fillStyle='#050608';ctx.fillRect(0,0,Math.max(0,WX(0)),H);}
  if(WX(HALL_LEN)<W+40){const ex=WX(HALL_LEN);ctx.fillStyle='#050608';ctx.fillRect(ex,0,W,H);
