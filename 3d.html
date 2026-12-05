@@ -21,10 +21,12 @@ canvas{display:block}
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {VRButton} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const cvs=document.createElement('canvas');const glc=cvs.getContext('webgl2',{antialias:true,xrCompatible:true,alpha:false})||cvs.getContext('webgl',{antialias:true,xrCompatible:true,alpha:false});
+const renderer=new THREE.WebGLRenderer({canvas:cvs,context:glc});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.xr.enabled=true;renderer.xr.setFoveation(1);renderer.xr.setFramebufferScaleFactor(0.85);
 document.body.appendChild(renderer.domElement);
+renderer.xr.setReferenceSpaceType('local-floor');
 const vrBtn=VRButton.createButton(renderer,{optionalFeatures:['local-floor']});document.body.appendChild(vrBtn);
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0b0a);scene.fog=new THREE.Fog(0x15110e,16,55);
