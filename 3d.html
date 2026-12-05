@@ -23,9 +23,9 @@ import {VRButton} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.xr.enabled=true;renderer.xr.setFoveation(1);renderer.xr.setFramebufferScaleFactor(0.85);
 document.body.appendChild(renderer.domElement);
-const vrBtn=VRButton.createButton(renderer);document.body.appendChild(vrBtn);
+const vrBtn=VRButton.createButton(renderer,{optionalFeatures:['local-floor']});document.body.appendChild(vrBtn);
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0b0a);scene.fog=new THREE.Fog(0x15110e,16,55);
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.05,200);
@@ -78,7 +78,8 @@ const sparks=new THREE.Points(sparkGeo,new THREE.PointsMaterial({color:0xffb050,
 
 /* ladders */
 const ladM=mat(0x060505);
-const ladder=(x,y0,y1,z)=>{add(box(0.05,y1-y0,0.05,ladM),x-0.18,(y0+y1)/2,z);add(box(0.05,y1-y0,0.05,ladM),x+0.18,(y0+y1)/2,z);for(let y=y0+0.2;y<y1;y+=0.3)add(box(0.36,0.035,0.035,ladM),x,y,z);};
+const rungGeo=new THREE.BoxGeometry(0.36,0.035,0.035);
+const ladder=(x,y0,y1,z)=>{add(box(0.05,y1-y0,0.05,ladM),x-0.18,(y0+y1)/2,z);add(box(0.05,y1-y0,0.05,ladM),x+0.18,(y0+y1)/2,z);const n=Math.floor((y1-y0-0.2)/0.3)+1,im=new THREE.InstancedMesh(rungGeo,ladM,n),m4=new THREE.Matrix4();for(let i=0;i<n;i++){m4.makeTranslation(x,y0+0.2+i*0.3,z);im.setMatrixAt(i,m4);}world.add(im);};
 ladder(LAD_X,0,LEDGE_Y+0.6,WALLZ+0.15);
 ladder(PIT0+1.4,PIT_D,CEIL-0.5,WALLZ+0.15);
 /* ledge + hut with a doorway */
@@ -100,7 +101,7 @@ btnMesh(0x78e6ff,0.06,-0.13,0.2);btnMesh(0xbaff78,0.06,0.13,0.2);const red=btnMe
 
 /* searchlight */
 const LIGHT_X=5;const spot=new THREE.SpotLight(0xe0ebff,260,20,0.16,0.35,1.4);spot.position.set(LIGHT_X,CEIL-0.4,0.6);
-spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=0.5;spot.shadow.camera.far=20;world.add(spot);world.add(spot.target);
+spot.castShadow=true;spot.shadow.mapSize.set(512,512);spot.shadow.camera.near=0.5;spot.shadow.camera.far=20;world.add(spot);world.add(spot.target);
 const coneGeo=new THREE.ConeGeometry(Math.tan(0.16)*9.2,9.2,24,1,true);coneGeo.translate(0,-4.6,0);
 const coneMat=new THREE.MeshBasicMaterial({color:0xcfdcff,transparent:true,opacity:0.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 const cone=new THREE.Mesh(coneGeo,coneMat);world.add(cone);
@@ -192,6 +193,7 @@ renderer.xr.addEventListener('sessionstart',()=>{document.getElementById('joy').
 renderer.xr.addEventListener('sessionend',()=>{document.getElementById('joy').style.display='';document.getElementById('jump').style.display='';});
 
 /* ---------- loop ---------- */
+renderer.compile(scene,camera);
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
  const dt=Math.min(0.05,clock.getDelta()),t=clock.elapsedTime;
