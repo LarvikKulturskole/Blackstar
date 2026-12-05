@@ -136,7 +136,7 @@ function returnToTitle(){into=null;hall=null;furn=null;if(window.hallAudio)hallA
 
 let hall=null;const HALL_LEN=4500,CEIL=-400,RAILY=-205,CW=46,CHH=68;
 const HUT_W=74,HUT_H=136,DOOR_X=8,DOOR_W=28,DOOR_H=114;
-const WALL_X=2480,LAD_X=2480+115,LEDGE_Y=-140,LEDGE_X0=2480+103,LEDGE_X1=2480+317,HUT_X=2480+225,PANEL_X=3090-80,PL_X=3050+75,PIT_X0=3050,PIT_X1=3850,CONT_X0=3090,CONT_X1=3430,PIT_D=200,COAL_Y=36;
+const WALL_X=2480,LAD_X=2480+115,LEDGE_Y=-140,LEDGE_X0=2480+103,LEDGE_X1=2480+317,HUT_X=2480+225,PANEL_X=3090-80,PL_X=3050+75,PIT_X0=3050,PIT_X1=3850,CONT_X0=3050,CONT_X1=3390,PIT_D=200,COAL_Y=36;
 const contOff=()=>(hall&&hall.coff)||0,cX0=()=>CONT_X0+contOff(),cX1=()=>CONT_X1+contOff();
 const hidden=()=>pl.ground&&pl.y===LEDGE_Y&&pl.x>HUT_X+DOOR_X+DOOR_W+6;
 const LADS=[{x:LAD_X,top:LEDGE_Y,bot:0,ledge:true},{x:PL_X,top:-380,bot:200,pit:true}];
@@ -197,7 +197,7 @@ function updateHall(dt){
  if(!pl.ground&&Math.abs(pl.x-PL_X)<14&&cX0()>PL_X+16&&pl.y>-380&&pl.y<326){pl.climb=true;pl.lad=LADS[1];pl.x=PL_X;pl.vx=0;pl.vy=0;return;}
  {const near=pl.ground&&pl.y===0&&Math.abs(pl.x-PANEL_X)<26;Hs.panelSel=near?(pl.x<PANEL_X-7?0:pl.x>PANEL_X+7?1:2):-1;
   if(near&&btn.req){btn.req=false;pl.jr=false;const sel=Hs.panelSel;Hs.press={i:sel,t:0};if(window.stepSound)stepSound(0.2);
-   if(sel===1)Hs.ctarget=PIT_X1-20-CONT_X1;if(sel===0)Hs.ctarget=0;
+   if(sel===1)Hs.ctarget=PIT_X1-CONT_X1;if(sel===0)Hs.ctarget=0;
    if(sel===2&&!Hs.alarm){Hs.alarm={t:0,next:0};}}}
  if(Hs.press){Hs.press.t+=dt;if(Hs.press.t>0.3)Hs.press=null;}
  {const tg=Hs.ctarget||0,c=Hs.coff||0;if(Math.abs(tg-c)>0.5)Hs.coff=c+Math.sign(tg-c)*Math.min(Math.abs(tg-c),38*dt);}
