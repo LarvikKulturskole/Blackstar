@@ -220,6 +220,9 @@ function frameHall(dt,sc){
   if(b>0&&a<W){const flick=0.85+0.15*Math.sin(t*7.3)*Math.sin(t*3.1);
    const pg=ctx.createLinearGradient(0,WY(0),0,WY(PIT_D));pg.addColorStop(0,'#2a120a');pg.addColorStop(1,'#050404');ctx.fillStyle=pg;ctx.fillRect(a,WY(0),b-a,WY(PIT_D)-WY(0));
    ctx.fillStyle='#08090b';ctx.fillRect(a,WY(PIT_D),b-a,H);
+   {const lx=WX((PIT_X0+PIT_X1)/2-120),lw=16*z,top=WY(CEIL),bot=WY(PIT_D);ctx.strokeStyle='#050506';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(lx-lw/2,top);ctx.lineTo(lx-lw/2,bot);ctx.moveTo(lx+lw/2,top);ctx.lineTo(lx+lw/2,bot);ctx.stroke();
+    ctx.lineWidth=1.4;ctx.beginPath();for(let y=top+4;y<bot;y+=9*z){ctx.moveTo(lx-lw/2,y);ctx.lineTo(lx+lw/2,y);}ctx.stroke();}
    const ca=WX(CONT_X0),cb=WX(CONT_X1);ctx.fillStyle='#0d0b0a';ctx.fillRect(ca-4,WY(COAL_Y-6),cb-ca+8,WY(PIT_D)-WY(COAL_Y-6));
    const cg=ctx.createLinearGradient(0,WY(COAL_Y),0,WY(COAL_Y+30));cg.addColorStop(0,'rgba(255,140,40,'+(0.95*flick)+')');cg.addColorStop(1,'rgba(120,25,5,0.9)');ctx.fillStyle=cg;ctx.fillRect(ca,WY(COAL_Y),cb-ca,WY(COAL_Y+30)-WY(COAL_Y));
    ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<40;i++){const ex=ca+(i*37.7%1)*(cb-ca)+((i*53)%17)/17*(cb-ca)*0.0,ex2=ca+((i*0.6180339)%1)*(cb-ca),bb=0.5+0.5*Math.sin(t*(1+i%4)+i);
@@ -365,6 +368,9 @@ function frameFurn(dt,sc){
  {const WXL=-2.3,zf=CZ+80,zn=Math.max(near,0.4-CD+S.zp);quad(PX(WXL,zn,0),PX(WXL,zf,0),PX(WXL,zf,10),PX(WXL,zn,10),'#13151a');
   ctx.strokeStyle='rgba(140,220,255,0.12)';ctx.lineWidth=1;for(let z=Math.ceil(zn/3)*3;z<zf;z+=3){const a=PX(WXL,z,0),b=PX(WXL,z,10);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
   for(const hh of[2.2,4.6]){const a=PX(WXL,zn,hh),b=PX(WXL,zf,hh);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+  {const LZ=(HZ0+HZ1)/2,X=-2.25;ctx.strokeStyle='rgba(120,60,28,'+(0.85*flick)+')';
+   for(const dz of[-0.28,0.28]){const a=PX(X,LZ+dz,-0.7),b=PX(X,LZ+dz,10);ctx.lineWidth=Math.max(0.8,0.07*f/a[2]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+   for(let h=-0.5;h<10;h+=0.38){const a=PX(X,LZ-0.28,h),b=PX(X,LZ+0.28,h);ctx.lineWidth=Math.max(0.6,0.045*f/a[2]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}}
   const wa=PX(WXL,CZ-6,0),wb=PX(WXL,CZ+20,0),wc=PX(WXL,CZ+20,3.5),wd=PX(WXL,CZ-6,3.5);const lg=ctx.createLinearGradient(0,wa[1],0,wd[1]);lg.addColorStop(0,'rgba(255,110,30,'+(0.3*flick)+')');lg.addColorStop(1,'rgba(255,110,30,0)');
   ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(wa[0],wa[1]);ctx.lineTo(wb[0],wb[1]);ctx.lineTo(wc[0],wc[1]);ctx.lineTo(wd[0],wd[1]);ctx.closePath();ctx.fill();}
  ctx.restore();
