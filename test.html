@@ -199,17 +199,20 @@ function frameHall(dt,sc){
  {const ry=WY(RAILY),ra=Math.max(0,WX(0)),rb=Math.min(W,WX(HALL_LEN));ctx.fillStyle='#0d0f13';if(rb>ra)ctx.fillRect(ra,ry,rb-ra,3);
   for(let x=Math.max(150,Math.floor((cx-W/z)/300)*300);x<Math.min(HALL_LEN-100,cx+W/z);x+=300){const sx=WX(x);ctx.fillRect(sx-1,WY(CEIL),2,ry-WY(CEIL));}}
  const tc=ctx.canvas;if(!window._lc||_lc.width!==tc.width||_lc.height!==tc.height){window._lc=document.createElement('canvas');_lc.width=tc.width;_lc.height=tc.height;window._lg=_lc.getContext('2d');}
- _lg.setTransform(1,0,0,1,0,0);_lg.clearRect(0,0,_lc.width,_lc.height);_lg.setTransform(ctx.getTransform());
+ if(!window._lc2||_lc2.width!==tc.width||_lc2.height!==tc.height){window._lc2=document.createElement('canvas');_lc2.width=tc.width;_lc2.height=tc.height;window._lg2=_lc2.getContext('2d');}
+ _lg.setTransform(1,0,0,1,0,0);_lg.clearRect(0,0,_lc.width,_lc.height);
+ const _LG=_lg;
  for(const Lt of LIGHTS){const gg=lightGeo(Lt),lx=WX(Lt.x),ly=WY(CEIL+14);if(lx<-300||lx>W+300)continue;
   const red=Hs.caught&&Hs.who===Lt,col=red?'255,70,60':'225,235,255';
-  _lg.globalCompositeOperation='source-over';
+  const _lg=_lg2;_lg.setTransform(1,0,0,1,0,0);_lg.globalCompositeOperation='source-over';_lg.clearRect(0,0,_lc2.width,_lc2.height);_lg.setTransform(ctx.getTransform());
   const grd=_lg.createLinearGradient(0,ly,0,WY(0));grd.addColorStop(0,'rgba('+col+',0.42)');grd.addColorStop(1,'rgba('+col+',0.13)');
   _lg.fillStyle=grd;_lg.beginPath();_lg.moveTo(lx,ly);_lg.lineTo(WX(gg.x1),WY(0));_lg.lineTo(WX(gg.x2),WY(0));_lg.closePath();_lg.fill();
   const fx=(WX(gg.x1)+WX(gg.x2))/2,fw=Math.abs(WX(gg.x2)-WX(gg.x1))/2;const rg=_lg.createRadialGradient(fx,WY(0),0,fx,WY(0),fw);rg.addColorStop(0,'rgba('+col+',0.55)');rg.addColorStop(1,'rgba('+col+',0)');
   _lg.fillStyle=rg;_lg.beginPath();_lg.ellipse(fx,WY(0),fw,5*z+2,0,0,7);_lg.fill();
   _lg.globalCompositeOperation='destination-out';_lg.fillStyle='#000';
   for(const c of Hs.crates){if(Math.abs(c.x-Lt.x)>700)continue;const pts=[];for(const q of crateCorners(c)){pts.push(q);pts.push(projFloor(Lt.x,CEIL+14,q));}
-   const hl=hull(pts);_lg.beginPath();hl.forEach((q,k)=>k?_lg.lineTo(WX(q[0]),WY(q[1])+(q[1]===0?6:0)):_lg.moveTo(WX(q[0]),WY(q[1])));_lg.closePath();_lg.fill();}}
+   const hl=hull(pts);_lg.beginPath();hl.forEach((q,k)=>k?_lg.lineTo(WX(q[0]),WY(q[1])+(q[1]===0?6:0)):_lg.moveTo(WX(q[0]),WY(q[1])));_lg.closePath();_lg.fill();}
+  _lg.globalCompositeOperation='source-over';_LG.setTransform(1,0,0,1,0,0);_LG.drawImage(_lc2,0,0);}
  _lg.globalCompositeOperation='source-over';
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(_lc,0,0);ctx.restore();
  for(const Lt of LIGHTS){const gg=lightGeo(Lt),lx=WX(Lt.x);if(lx<-60||lx>W+60)continue;const red=Hs.caught&&Hs.who===Lt,col=red?'255,70,60':'225,235,255';
