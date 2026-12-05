@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Blackstar 3D – prototype</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:sans-serif}
+canvas{display:block}
+#hint{position:fixed;left:12px;top:12px;color:rgba(255,255,255,.55);font-size:12px;line-height:1.5;pointer-events:none}
+#joy{position:fixed;left:24px;bottom:24px;width:110px;height:110px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.45)}
+#jump{position:fixed;right:28px;bottom:34px;width:84px;height:84px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<div id="hint">Blackstar 3D-prototype<br>Piltaster/WASD + mellomrom, eller styrekule + knapp. VR: venstre stikke + A.</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="jump"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {VRButton} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;
+document.body.appendChild(renderer.domElement);
+const vrBtn=VRButton.createButton(renderer);document.body.appendChild(vrBtn);
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0b0a);scene.fog=new THREE.Fog(0x15110e,16,55);
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.05,200);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+const world=new THREE.Group();scene.add(world);
+scene.add(new THREE.HemisphereLight(0x8a96a8,0x241a12,1.5));{const d=new THREE.DirectionalLight(0xb0a090,0.7);d.position.set(-6,9,10);scene.add(d);}
+
+/* ---------- layout (meters) ---------- */
+const PIT0=14,PIT1=22,PIT_D=-3.7,CONT0=14,CONT1=18.4,COAL=-0.6,CEIL=8,WALLZ=-2.2,RAILY=3.9;
+const LAD_X=7.5,LEDGE_Y=2.6,HUT_X=8.6,PANEL_X=12.8;
+
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
+const rnd=i=>{const x=Math.sin(i*127.1)*43758.5;return x-Math.floor(x);};
+
+const wallTex=tex(1024,512,(g,w,h)=>{g.fillStyle='#2a1e17';g.fillRect(0,0,w,h);
+ for(let i=0;i<w;i+=64){g.fillStyle='rgba(0,0,0,'+(0.08+rnd(i)*0.18)+')';g.fillRect(i,0,64,h);}
+ g.strokeStyle='#120c09';g.lineWidth=3;for(let x=0;x<w;x+=128){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}for(const y of[170,340]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+ g.lineWidth=1.6;for(let k=0;k<26;k++){let x=rnd(k*3)*w,y=rnd(k*7)*h*0.8;g.beginPath();g.moveTo(x,y);for(let j=0;j<7;j++){x+=(rnd(k*11+j)-0.5)*26;y+=12+rnd(k*13+j)*18;g.lineTo(x,y);}g.stroke();}});
+wallTex.wrapS=THREE.RepeatWrapping;wallTex.repeat.set(6,1);
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.9,metalness:0.05},o));
+const add=(m,x,y,z,parent=world)=>{m.position.set(x,y,z);parent.add(m);return m;};
+const box=(w,h,d,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.castShadow=true;b.receiveShadow=true;return b;};
+
+/* floor with a hole */
+const floorM=mat(0x101114);
+add(box(PIT0+20,0.4,6,floorM),(PIT0-20)/2,-0.2,0.8);
+add(box(20,0.4,6,floorM),PIT1+10,-0.2,0.8);
+add(box(PIT1-PIT0,0.4,6,mat(0x0b0b0c)),(PIT0+PIT1)/2,PIT_D-0.2,0.8);
+const pitWallM=mat(0x2a120a,{emissive:0x200600,emissiveIntensity:0.6});
+add(box(0.3,-PIT_D,6,pitWallM),PIT0-0.15,PIT_D/2,0.8);add(box(0.3,-PIT_D,6,pitWallM),PIT1+0.15,PIT_D/2,0.8);
+/* back wall + ceiling */
+const wall=add(new THREE.Mesh(new THREE.PlaneGeometry(60,CEIL-PIT_D),mat(0xffffff,{map:wallTex})),12,(CEIL+PIT_D)/2,WALLZ);wall.receiveShadow=true;
+add(box(60,0.4,7,mat(0x0b0c0f)),12,CEIL,0.8);
+/* rail */
+add(box(60,0.08,0.12,mat(0x0d0f13,{metalness:0.6})),12,RAILY,0);
+
+/* container with glowing coal */
+const contM=mat(0x161210,{metalness:0.4,roughness:0.6});
+const cont=new THREE.Group();world.add(cont);
+add(box(CONT1-CONT0,COAL-PIT_D+0.15,2.6,contM),(CONT0+CONT1)/2,(COAL+PIT_D)/2,0.4,cont);
+const coalM=new THREE.MeshBasicMaterial({color:0xff6a1a});
+add(new THREE.Mesh(new THREE.BoxGeometry(CONT1-CONT0-0.2,0.06,2.4),coalM),(CONT0+CONT1)/2,COAL+0.05,0.4,cont);
+const coalLight=new THREE.PointLight(0xff7a2a,18,14,1.6);add(coalLight,(CONT0+CONT1)/2,COAL+1.2,0.6);
+const sparkGeo=new THREE.BufferGeometry(),NS=140,sp=new Float32Array(NS*3),sv=[];
+for(let i=0;i<NS;i++){sp[i*3]=CONT0+Math.random()*(CONT1-CONT0);sp[i*3+1]=COAL+Math.random()*4;sp[i*3+2]=-0.6+Math.random()*2;sv.push(0.4+Math.random()*1.2);}
+sparkGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const sparks=new THREE.Points(sparkGeo,new THREE.PointsMaterial({color:0xffb050,size:0.06,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false}));world.add(sparks);
+
+/* ladders */
+const ladM=mat(0x060505);
+const ladder=(x,y0,y1,z)=>{add(box(0.05,y1-y0,0.05,ladM),x-0.18,(y0+y1)/2,z);add(box(0.05,y1-y0,0.05,ladM),x+0.18,(y0+y1)/2,z);for(let y=y0+0.2;y<y1;y+=0.3)add(box(0.36,0.035,0.035,ladM),x,y,z);};
+ladder(LAD_X,0,LEDGE_Y+0.6,WALLZ+0.15);
+ladder(PIT0+1.4,PIT_D,CEIL-0.5,WALLZ+0.15);
+/* ledge + hut with a doorway */
+const hutM=mat(0x1d1510);
+add(box(4.2,0.15,1.2,mat(0x0c0907)),HUT_X+0.6,LEDGE_Y-0.075,WALLZ+0.6);
+const hw=1.4,hh=2.5,hd=1.1,hz=WALLZ+0.6,hy=LEDGE_Y;
+add(box(0.08,hh,hd,hutM),HUT_X+hw-0.04+0.9,hy+hh/2,hz);
+add(box(0.08,hh,hd,hutM),HUT_X+0.9-hw+0.04,hy+hh/2,hz);
+add(box(hw*2,hh,0.08,hutM),HUT_X+0.9,hy+hh/2,hz-hd/2);
+add(box(hw*2-0.6,hh,0.08,hutM),HUT_X+0.9+0.3,hy+hh/2,hz+hd/2);
+add(box(0.6,hh-2.1,0.08,hutM),HUT_X+0.9-hw+0.3,hy+2.1+(hh-2.1)/2,hz+hd/2);
+add(box(hw*2+0.3,0.1,hd+0.3,mat(0x0d0907)),HUT_X+0.9,hy+hh+0.05,hz);
+add(new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.15),new THREE.MeshBasicMaterial({color:0xffb46a})),HUT_X+1.6,hy+1.9,hz+hd/2+0.05);
+/* panel */
+const pn=new THREE.Group();world.add(pn);pn.position.set(PANEL_X,1.4,WALLZ+0.05);
+add(box(0.6,0.8,0.06,mat(0x0d0a08,{metalness:0.5})),0,0,0,pn);
+const btnMesh=(c,r,x,y)=>add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.05,20).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:c})),x,y,0.05,pn);
+btnMesh(0x78e6ff,0.06,-0.13,0.2);btnMesh(0xbaff78,0.06,0.13,0.2);const red=btnMesh(0xd21a14,0.12,0,-0.12);
+
+/* searchlight */
+const LIGHT_X=5;const spot=new THREE.SpotLight(0xe0ebff,260,20,0.16,0.35,1.4);spot.position.set(LIGHT_X,CEIL-0.4,0.6);
+spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=0.5;spot.shadow.camera.far=20;world.add(spot);world.add(spot.target);
+const coneGeo=new THREE.ConeGeometry(Math.tan(0.16)*9.2,9.2,24,1,true);coneGeo.translate(0,-4.6,0);
+const coneMat=new THREE.MeshBasicMaterial({color:0xcfdcff,transparent:true,opacity:0.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const cone=new THREE.Mesh(coneGeo,coneMat);world.add(cone);
+add(box(0.5,0.3,0.4,mat(0x0a0b0e,{metalness:0.6})),LIGHT_X,CEIL-0.3,0.6);
+
+/* crates on the rail */
+const crateM=mat(0x15171b,{metalness:0.3});
+const crates=[];for(let i=0;i<5;i++){const c=box(1.6,1.2,1.2,crateM);c.position.set(i*7-6,RAILY+0.65,0);world.add(c);crates.push(c);}
+
+/* ---------- Lux (3D silhouette) ---------- */
+const ink=new THREE.MeshBasicMaterial({color:0x050505});
+const lux=new THREE.Group();world.add(lux);
+const limb=(len,r0,r1)=>{const g=new THREE.Group();const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,8),ink);m.position.y=-len/2;m.castShadow=true;g.add(m);return g;};
+const mk=(len,r0,r1,parent,x,y,z)=>{const u=limb(len,r0,r1);u.position.set(x,y,z);parent.add(u);const l=limb(len*1.05,r1,0.006);l.position.y=-len;u.add(l);return [u,l];};
+const hips=new THREE.Group();hips.position.y=0.78;lux.add(hips);
+const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.1,0.52,10),ink);torso.position.y=0.26;torso.castShadow=true;hips.add(torso);
+const head=new THREE.Group();head.position.y=0.66;hips.add(head);
+const skull=new THREE.Mesh(new THREE.SphereGeometry(0.15,14,10),ink);skull.castShadow=true;head.add(skull);
+const spike=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.5,12),ink);spike.position.set(-0.07,0.3,0);spike.rotation.z=0.35;spike.castShadow=true;head.add(spike);
+const eyeM=new THREE.MeshBasicMaterial({color:0xfff2c8});
+const e1=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.018,0.07),eyeM);e1.position.set(0.14,0.0,0.05);head.add(e1);
+const e2=e1.clone();e2.position.z=-0.05;head.add(e2);
+const legs=[mk(0.4,0.06,0.04,hips,0,0,0.07),mk(0.4,0.06,0.04,hips,0,0,-0.07)];
+const arms=[mk(0.27,0.04,0.03,hips,0,0.5,0.15),mk(0.27,0.04,0.03,hips,0,0.5,-0.15)];
+
+/* ---------- input ---------- */
+const keys={};addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')jumpReq=true;});addEventListener('keyup',e=>keys[e.key]=0);
+let jumpReq=false,joyX=0,joyY=0,joyId=null;
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);mv(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)mv(e);});
+const up=e=>{if(e.pointerId===joyId){joyId=null;joyX=joyY=0;knob.style.left=knob.style.top='35px';}};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up);
+function mv(e){const r=joy.getBoundingClientRect();let dx=(e.clientX-r.left-55)/45,dy=(e.clientY-r.top-55)/45;const d=Math.hypot(dx,dy);if(d>1){dx/=d;dy/=d;}joyX=dx;joyY=dy;knob.style.left=(35+dx*45)+'px';knob.style.top=(35+dy*45)+'px';}
+document.getElementById('jump').addEventListener('pointerdown',()=>jumpReq=true);
+let vrPrev=false;
+function input(){let x=joyX,y=joyY;if(!x)x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+ const s=renderer.xr.getSession&&renderer.xr.getSession();
+ if(s){let press=false;for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes.length>=4?gp.axes[2]:gp.axes[0]||0;if(Math.abs(ax)>Math.abs(x))x=ax;if((gp.buttons[4]&&gp.buttons[4].pressed)||(gp.buttons[0]&&gp.buttons[0].pressed))press=true;}if(press&&!vrPrev)jumpReq=true;vrPrev=press;}
+ return{x:Math.abs(x)<0.12?0:x,y};}
+
+/* ---------- player ---------- */
+const P={x:0,y:0,vx:0,vy:0,ground:true,dir:1,phase:0,dead:0};
+const ray=new THREE.Raycaster();
+const status=document.getElementById('hint');
+function respawn(){Object.assign(P,{x:0,y:0,vx:0,vy:0,ground:true,dir:1,dead:0});}
+function update(dt,t){
+ const I=input();
+ if(P.dead){P.dead+=dt;if(P.dead>1.6)respawn();if(P.y>COAL&&!P.ground){}P.vy-=9*dt*3;P.y=Math.max(P.deadFloor,P.y+P.vy*dt);return;}
+ const target=I.x*(Math.abs(I.x)>0.65?4.2:1.9);P.vx+=(target-P.vx)*Math.min(1,dt*(P.ground?8:3));if(Math.abs(P.vx)>0.05)P.dir=Math.sign(P.vx);
+ if(jumpReq&&P.ground){P.vy=7.2;P.ground=false;if(Math.abs(I.x)>0.3)P.vx=Math.sign(I.x)*Math.max(Math.abs(P.vx),4.2);}jumpReq=false;
+ const overPit=P.x>PIT0+0.08&&P.x<PIT1-0.08;
+ if(P.ground&&P.y===0&&overPit)P.ground=false;
+ if(!P.ground){const py=P.y;P.vy-=20*dt;P.y+=P.vy*dt;
+  if(py>=0&&P.y<=0&&!overPit){P.y=0;P.vy=0;P.ground=true;}
+  else if(P.y<0){const inC=P.x>CONT0&&P.x<CONT1;
+   if(inC&&py>=COAL&&P.y<=COAL){P.dead=0.001;P.deadFloor=COAL;P.vy=0;}
+   else if(!inC&&P.y<=PIT_D){P.y=PIT_D;P.vy=0;P.ground=true;}}}
+ let nx=P.x+P.vx*dt;if(P.y<-0.05){nx=Math.max(PIT0+0.12,Math.min(PIT1-0.12,nx));if(P.y<COAL&&nx<CONT1+0.15&&P.x>=CONT1+0.1)nx=CONT1+0.15;}P.x=Math.max(-9,Math.min(29,nx));
+ P.phase+=Math.abs(P.vx)*dt*3.2;
+ /* searchlight swing + detection on the lit floor spot */
+ const a=0.42*Math.sin(t*0.55);const tx=LIGHT_X+Math.tan(a)*(CEIL-0.4);spot.target.position.set(tx,0,0.6);
+ cone.position.copy(spot.position);cone.lookAt(spot.target.position);cone.rotateX(-Math.PI/2);
+ if(P.ground&&P.y===0){const lp=new THREE.Vector3().copy(spot.position),feet=new THREE.Vector3(P.x,0.05,0.6);
+  const dirL=new THREE.Vector3().subVectors(spot.target.position,lp).normalize(),toP=new THREE.Vector3().subVectors(feet,lp);const dist=toP.length();toP.normalize();
+  if(dirL.angleTo(toP)<0.15){ray.set(lp,toP);ray.far=dist;if(!ray.intersectObjects(crates,false).length){P.dead=0.001;P.deadFloor=0;coneMat.color.set(0xff4030);setTimeout(()=>coneMat.color.set(0xcfdcff),1600);}}}
+}
+function pose(t){
+ const sp=Math.min(1,Math.abs(P.vx)/4),w=Math.min(1,Math.abs(P.vx)/0.6),p=P.phase;
+ lux.position.set(P.x,P.y,0.6);lux.rotation.y=P.dir>0?0:Math.PI;
+ const A=(0.5+0.4*sp)*w,K=(0.8+0.9*sp)*w;
+ legs[0][0].rotation.z=A*Math.sin(p);legs[0][1].rotation.z=-K*Math.max(0,Math.cos(p));
+ legs[1][0].rotation.z=A*Math.sin(p+Math.PI);legs[1][1].rotation.z=-K*Math.max(0,Math.cos(p+Math.PI));
+ arms[0][0].rotation.z=-0.6*w*Math.sin(p)-0.1;arms[0][1].rotation.z=0.4+0.8*sp;arms[1][0].rotation.z=0.6*w*Math.sin(p)-0.1;arms[1][1].rotation.z=0.4+0.8*sp;
+ hips.position.y=0.78-0.04*w*Math.abs(Math.sin(p));torso.rotation.z=-0.15*sp;head.position.x=0.05*sp;
+ if(!P.ground&&!P.dead){legs[0][0].rotation.z=1.1;legs[0][1].rotation.z=-1.4;legs[1][0].rotation.z=0.5;legs[1][1].rotation.z=-1.1;arms[0][0].rotation.z=2.4;arms[1][0].rotation.z=2.0;}
+ if(P.dead){lux.rotation.z=(P.dir>0?1:-1)*Math.min(1.45,P.dead*3);}else lux.rotation.z=0;
+ const bl=(t%3.6)<0.12?0.15:1;e1.scale.y=e2.scale.y=bl;
+}
+
+/* ---------- camera ---------- */
+let camX=0;
+function placeView(dt){
+ camX+=(P.x+P.dir*1.2-camX)*Math.min(1,dt*2.5);
+ const pitView=Math.max(0,1-Math.abs((P.x-(PIT0+PIT1)/2))/10);
+ if(renderer.xr.isPresenting){const S=0.16;world.scale.setScalar(S);world.position.set(-camX*S,0.75-pitView*0.25,-1.5);}
+ else{world.scale.setScalar(1);world.position.set(0,0,0);camera.position.set(camX,2.2+pitView*-0.6,9);camera.lookAt(camX,1.4-pitView*1.6,0);}
+}
+renderer.xr.addEventListener('sessionstart',()=>{document.getElementById('joy').style.display='none';document.getElementById('jump').style.display='none';});
+renderer.xr.addEventListener('sessionend',()=>{document.getElementById('joy').style.display='';document.getElementById('jump').style.display='';});
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+ const dt=Math.min(0.05,clock.getDelta()),t=clock.elapsedTime;
+ update(dt,t);pose(t);placeView(dt);
+ for(let i=0;i<crates.length;i++){const c=crates[i];c.position.x-=1.1*dt;if(c.position.x<-12)c.position.x+=crates.length*7;}
+ const f=0.85+0.15*Math.sin(t*7.3)*Math.sin(t*3.1);coalLight.intensity=18*f;coalM.color.setRGB(1,0.38+0.08*f,0.1);
+ const pa=sparkGeo.attributes.position.array;for(let i=0;i<NS;i++){pa[i*3+1]+=sv[i]*dt;pa[i*3]+=Math.sin(t*2+i)*0.1*dt;if(pa[i*3+1]>COAL+4.5){pa[i*3+1]=COAL;pa[i*3]=CONT0+Math.random()*(CONT1-CONT0);}}sparkGeo.attributes.position.needsUpdate=true;
+ red.material.color.setRGB(0.65+0.25*Math.sin(t*3),0.08,0.06);
+ renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>
