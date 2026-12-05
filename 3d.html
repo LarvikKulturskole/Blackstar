@@ -21,10 +21,21 @@ canvas{display:block}
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {VRButton} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
 
-const cvs=document.createElement('canvas');const glc=cvs.getContext('webgl2',{antialias:true,xrCompatible:true,alpha:false})||cvs.getContext('webgl',{antialias:true,xrCompatible:true,alpha:false});
-const renderer=new THREE.WebGLRenderer({canvas:cvs,context:glc});
+/* ---- diagnostics: log survives a hang/reload via localStorage ---- */
+const Q=new URLSearchParams(location.search),NOSH=Q.has('ns'),PLAIN=Q.has('plain');
+const logEl=document.createElement('div');logEl.style.cssText='position:fixed;right:8px;top:8px;max-width:46%;color:#9f9;font:11px monospace;white-space:pre-wrap;pointer-events:none;z-index:9';document.body.appendChild(logEl);
+let prev='';try{prev=localStorage.getItem('bs3dlog')||'';}catch(e){}
+if(prev)logEl.textContent='Forrige forsøk:\n'+prev+'\n----\n';
+let cur='';function LOG(m){const l=(performance.now()/1000).toFixed(1)+'s '+m;cur+=l+'\n';logEl.textContent+=l+'\n';try{localStorage.setItem('bs3dlog',cur);}catch(e){}}
+addEventListener('error',e=>LOG('FEIL: '+e.message));addEventListener('unhandledrejection',e=>LOG('FEIL: '+(e.reason&&e.reason.message||e.reason)));
+LOG('start'+(NOSH?' ns':'')+(PLAIN?' plain':''));
+if(navigator.xr){const rq=navigator.xr.requestSession.bind(navigator.xr);navigator.xr.requestSession=(m,o)=>{LOG('requestSession '+m+' '+JSON.stringify(o||{}));return rq(m,o).then(se=>{LOG('session OK');return se;},er=>{LOG('session FEIL: '+er.message);throw er;});};}
+let renderer;
+if(PLAIN)renderer=new THREE.WebGLRenderer({antialias:false});
+else{const cvs=document.createElement('canvas');const glc=cvs.getContext('webgl2',{antialias:true,xrCompatible:true,alpha:false})||cvs.getContext('webgl',{antialias:true,xrCompatible:true,alpha:false});
+renderer=new THREE.WebGLRenderer({canvas:cvs,context:glc});}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.xr.enabled=true;renderer.xr.setFoveation(1);renderer.xr.setFramebufferScaleFactor(0.85);
+renderer.shadowMap.enabled=!NOSH;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.xr.enabled=true;renderer.xr.setFoveation(1);renderer.xr.setFramebufferScaleFactor(0.85);
 document.body.appendChild(renderer.domElement);
 renderer.xr.setReferenceSpaceType('local-floor');
 const vrBtn=VRButton.createButton(renderer,{optionalFeatures:['local-floor']});document.body.appendChild(vrBtn);
@@ -191,13 +202,15 @@ function placeView(dt){
  if(renderer.xr.isPresenting){const S=0.16;world.scale.setScalar(S);world.position.set(-camX*S,0.75-pitView*0.25,-1.5);}
  else{world.scale.setScalar(1);world.position.set(0,0,0);camera.position.set(camX,2.2+pitView*-0.6,9);camera.lookAt(camX,1.4-pitView*1.6,0);}
 }
-renderer.xr.addEventListener('sessionstart',()=>{document.getElementById('joy').style.display='none';document.getElementById('jump').style.display='none';});
+renderer.xr.addEventListener('sessionstart',()=>{LOG('sessionstart');xrFrames=0;document.getElementById('joy').style.display='none';document.getElementById('jump').style.display='none';});
 renderer.xr.addEventListener('sessionend',()=>{document.getElementById('joy').style.display='';document.getElementById('jump').style.display='';});
 
 /* ---------- loop ---------- */
-renderer.compile(scene,camera);
+LOG('compile');renderer.compile(scene,camera);LOG('klar');
 const clock=new THREE.Clock();
+let xrFrames=-1;
 renderer.setAnimationLoop(()=>{
+ if(xrFrames>=0&&renderer.xr.isPresenting){xrFrames++;if(xrFrames===1||xrFrames===60)LOG('VR-bilde '+xrFrames);}
  const dt=Math.min(0.05,clock.getDelta()),t=clock.elapsedTime;
  update(dt,t);pose(t);placeView(dt);
  for(let i=0;i<crates.length;i++){const c=crates[i];c.position.x-=1.1*dt;if(c.position.x<-12)c.position.x+=crates.length*7;}
